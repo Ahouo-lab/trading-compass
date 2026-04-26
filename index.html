@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Trading Compass — 登入</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f8fa;--card:#fff;--border:#e8eaed;--border2:#d1d5db;
+  --accent:#00b386;--accent2:#009970;
+  --accent-pale:rgba(0,179,134,.08);--accent-pale2:rgba(0,179,134,.18);
+  --t1:#111827;--t2:#4b5563;--t3:#9ca3af;
+  --red:#ef4444;
+  --r:8px;--r2:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
+  --shadow2:0 8px 32px rgba(0,0,0,.10);
+  --font:'Inter','Noto Sans TC',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+
+.bg-deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-circle{position:absolute;border-radius:50%}
+.bg-c1{width:700px;height:700px;background:radial-gradient(circle,rgba(0,179,134,.12),transparent 70%);top:-250px;right:-150px}
+.bg-c2{width:500px;height:500px;background:radial-gradient(circle,rgba(59,111,212,.09),transparent 70%);bottom:-200px;left:-150px}
+.bg-c3{width:300px;height:300px;background:radial-gradient(circle,rgba(0,179,134,.07),transparent 70%);bottom:15%;right:8%}
+
+.auth-wrap{position:relative;z-index:1;width:100%;max-width:420px}
+
+.auth-brand{text-align:center;margin-bottom:36px}
+.brand-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 8px 28px rgba(0,179,134,.28)}
+.brand-icon svg{width:30px;height:30px;fill:white}
+.brand-name{font-size:26px;font-weight:800;letter-spacing:-.04em;color:var(--t1)}
+.brand-name span{color:var(--accent)}
+.brand-sub{font-size:13px;color:var(--t3);margin-top:5px}
+
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;box-shadow:var(--shadow2)}
+
+.auth-tabs{display:flex;background:var(--bg);border-radius:var(--r2);padding:4px;margin-bottom:28px;gap:3px}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;color:var(--t3);transition:all .2s;font-family:var(--font)}
+.auth-tab.active{background:var(--card);color:var(--t1);box-shadow:var(--shadow)}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.field input{width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:14px;color:var(--t1);background:var(--bg);outline:none;transition:border-color .15s;font-family:var(--font)}
+.field input:focus{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px rgba(0,179,134,.08)}
+.field input::placeholder{color:var(--t3)}
+
+.btn-primary{width:100%;padding:13px;background:var(--accent);border:none;border-radius:var(--r);color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--font);margin-top:4px;letter-spacing:.01em}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,179,134,.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--t3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn-google{width:100%;padding:11px 16px;background:var(--card);border:1.5px solid var(--border2);border-radius:var(--r);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-google:hover{border-color:var(--border);background:var(--bg);transform:translateY(-1px)}
+
+.msg{border-radius:var(--r);padding:10px 14px;font-size:12px;margin-bottom:14px;display:none;line-height:1.5}
+.msg.error{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+.msg.success{background:var(--accent-pale);border:1px solid var(--accent-pale2);color:var(--accent);font-weight:600}
+
+.forgot{font-size:12px;color:var(--t3);cursor:pointer;text-align:right;display:block;margin-top:-10px;margin-bottom:16px;transition:color .15s}
+.forgot:hover{color:var(--accent)}
+
+.auth-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--t3)}
+
+/* Loading overlay */
+.loading-ov{position:fixed;inset:0;background:#fff;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+.loading-ov.hide{opacity:0;pointer-events:none}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="bg-deco">
+  <div class="bg-circle bg-c1"></div>
+  <div class="bg-circle bg-c2"></div>
+  <div class="bg-circle bg-c3"></div>
+</div>
+
+<div class="loading-ov" id="loadingOv">
+  <div class="spinner"></div>
+  <div style="font-size:13px;font-weight:600;color:var(--t2)">Trading Compass 載入中…</div>
+</div>
+
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    </div>
+    <div class="brand-name">Trading <span>Compass</span></div>
+    <div class="brand-sub">你的交易日誌 · 策略分析 · 養成中心</div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">登入</button>
+      <button class="auth-tab" id="tab-reg" onclick="switchTab('reg')">建立帳號</button>
+    </div>
+
+    <div class="msg error" id="errMsg"></div>
+    <div class="msg success" id="sucMsg"></div>
+
+    <!-- Login -->
+    <div id="panelLogin">
+      <div class="field"><label>電子郵件</label>
+        <input type="email" id="lEmail" placeholder="your@email.com" autocomplete="email"/>
+      </div>
+      <div class="field"><label>密碼</label>
+        <input type="password" id="lPw" placeholder="輸入密碼" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <span class="forgot" onclick="doReset()">忘記密碼？</span>
+      <button class="btn-primary" id="btnLogin" onclick="doLogin()">登入</button>
+      <div class="divider">或</div>
+      <button class="btn-google" onclick="doGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        使用 Google 帳號登入
+      </button>
+    </div>
+
+    <!-- Register -->
+    <div id="panelReg" style="display:none">
+      <div class="field"><label>暱稱</label>
+        <input type="text" id="rName" placeholder="你的名字或暱稱"/>
+      </div>
+      <div class="field"><label>電子郵件</label>
+        <input type="email" id="rEmail" placeholder="your@email.com" autocomplete="email"/>
+      </div>
+      <div class="field"><label>密碼</label>
+        <input type="password" id="rPw" placeholder="至少 6 個字元" autocomplete="new-password"/>
+      </div>
+      <div class="field"><label>確認密碼</label>
+        <input type="password" id="rPw2" placeholder="再輸入一次" autocomplete="new-password"
+          onkeydown="if(event.key==='Enter')doRegister()"/>
+      </div>
+      <button class="btn-primary" id="btnReg" onclick="doRegister()">建立帳號</button>
+      <div class="divider">或</div>
+      <button class="btn-google" onclick="doGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        使用 Google 帳號註冊
+      </button>
+    </div>
+  </div>
+
+  <div class="auth-footer">Trading Compass &copy; 2026 &nbsp;·&nbsp; 資料安全存放於 Google Cloud</div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         signInWithPopup, GoogleAuthProvider, onAuthStateChanged,
+         sendPasswordResetEmail, updateProfile }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+const app = initializeApp({
+  apiKey:"AIzaSyBvyc9Src6A9HfTyA8n7ptkUM1NxW9u5Q8",
+  authDomain:"trading-compass-97a1b.firebaseapp.com",
+  projectId:"trading-compass-97a1b",
+  storageBucket:"trading-compass-97a1b.firebasestorage.app",
+  messagingSenderId:"2145540669",
+  appId:"1:2145540669:web:16f08c8089692222cca854"
+});
+const auth = getAuth(app);
+const gp = new GoogleAuthProvider();
+
+// Already logged in → go to app
+onAuthStateChanged(auth, u => {
+  if(u) { window.location.href='app.html'; return; }
+  document.getElementById('loadingOv').classList.add('hide');
+});
+
+// ── helpers ──
+const $=id=>document.getElementById(id);
+function err(m){$('errMsg').textContent=m;$('errMsg').style.display='block';$('sucMsg').style.display='none';}
+function suc(m){$('sucMsg').textContent=m;$('sucMsg').style.display='block';$('errMsg').style.display='none';}
+function clr(){$('errMsg').style.display='none';$('sucMsg').style.display='none';}
+function busy(id,on,txt){const b=$(id);b.disabled=on;b.textContent=on?'處理中…':txt;}
+function fErr(c){return({'auth/invalid-credential':'電子郵件或密碼錯誤','auth/user-not-found':'找不到此帳號','auth/wrong-password':'密碼錯誤','auth/email-already-in-use':'此信箱已被使用','auth/weak-password':'密碼至少需要 6 個字元','auth/too-many-requests':'嘗試次數過多，請稍後','auth/popup-closed-by-user':'Google 視窗已關閉','auth/network-request-failed':'網路連線問題'}[c]||'發生錯誤：'+c);}
+
+window.switchTab=function(t){
+  const isL=t==='login';
+  $('panelLogin').style.display=isL?'block':'none';
+  $('panelReg').style.display=isL?'none':'block';
+  $('tab-login').classList.toggle('active',isL);
+  $('tab-reg').classList.toggle('active',!isL);
+  clr();
+};
+
+window.doLogin=async function(){
+  clr();
+  const email=$('lEmail').value.trim(), pw=$('lPw').value;
+  if(!email||!pw){err('請填寫電子郵件和密碼');return;}
+  busy('btnLogin',true,'登入');
+  try{await signInWithEmailAndPassword(auth,email,pw);}
+  catch(e){err(fErr(e.code));busy('btnLogin',false,'登入');}
+};
+
+window.doRegister=async function(){
+  clr();
+  const name=$('rName').value.trim(),email=$('rEmail').value.trim();
+  const pw=$('rPw').value,pw2=$('rPw2').value;
+  if(!name){err('請填寫暱稱');return;}
+  if(!email){err('請填寫電子郵件');return;}
+  if(pw.length<6){err('密碼至少需要 6 個字元');return;}
+  if(pw!==pw2){err('兩次密碼輸入不一致');return;}
+  busy('btnReg',true,'建立帳號');
+  try{
+    const c=await createUserWithEmailAndPassword(auth,email,pw);
+    await updateProfile(c.user,{displayName:name});
+    // onAuthStateChanged will redirect
+  }catch(e){err(fErr(e.code));busy('btnReg',false,'建立帳號');}
+};
+
+window.doGoogle=async function(){
+  clr();
+  try{await signInWithPopup(auth,gp);}
+  catch(e){if(e.code!=='auth/popup-closed-by-user')err(fErr(e.code));}
+};
+
+window.doReset=async function(){
+  const email=$('lEmail').value.trim();
+  if(!email){err('請先填寫電子郵件地址');return;}
+  try{await sendPasswordResetEmail(auth,email);suc('重設密碼郵件已寄出，請檢查信箱');}
+  catch(e){err(fErr(e.code));}
+};
+</script>
+</body>
+</html>
